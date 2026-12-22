@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WINE LIST</title>
+<style>
+  :root{
+    --paper:#FDFCF9; --ink:#1a1a1a; --sub:#5a5651; --soft:#3a3733; --line:#1a1a1a; --hair:#e4e0d8;
+    --serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","BIZ UDPMincho","Noto Serif JP","Noto Serif CJK JP","MS PMincho",serif;
+    --latin:"Cormorant Garamond","Garamond","Baskerville","Hoefler Text","Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased}
+  body.locked{overflow:hidden}
+  .wrap{max-width:760px;margin:0 auto;padding:40px 24px 64px}
+  header{text-align:center}
+  header h1{margin:0;font-family:var(--latin);font-weight:600;font-size:30px;letter-spacing:.32em;padding-left:.32em}
+  header .rule{height:1px;background:var(--line);margin:14px 0 0}
+  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:16px 0 8px}
+  nav a{color:var(--soft);text-decoration:none;font-size:13px;letter-spacing:.12em;padding:8px 2px;border-bottom:1px solid transparent}
+  nav a:hover,nav a:focus-visible{border-bottom-color:var(--soft);outline:none}
+  section{padding-top:36px}
+  section h2{margin:0;text-align:center;font-size:22px;font-weight:700;letter-spacing:.3em;padding-left:.3em}
+  section .en{margin:4px 0 14px;text-align:center;font-family:var(--latin);font-style:italic;font-size:14px;letter-spacing:.12em;color:var(--soft)}
+  ul{list-style:none;margin:0;padding:0}
+  li{display:grid;grid-template-columns:minmax(0,1fr) 44px 76px;column-gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--hair)}
+  li:last-child{border-bottom:0}
+  .name{display:block;width:100%;text-align:left;background:none;border:0;padding:0;margin:0;color:var(--ink);font:inherit;font-size:14px;font-weight:600;letter-spacing:.02em;line-height:1.45;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .15s}
+  .name:hover,.name:focus-visible{text-decoration-color:var(--soft);outline:none}
+  .it{display:block;margin-top:2px;font-family:var(--latin);font-style:italic;font-size:14px;line-height:1.3;color:var(--soft)}
+  .it .reg{font-style:normal;font-size:12.5px;letter-spacing:.08em;color:var(--sub)}
+  .gr{display:block;margin-top:1px;font-family:var(--latin);font-size:14px;line-height:1.3;color:var(--sub)}
+  .vt{font-family:var(--latin);font-size:15px;text-align:center;color:var(--soft)}
+  .pr{font-family:var(--latin);font-size:17px;font-weight:600;text-align:right;letter-spacing:.06em}
+  footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:12px;color:var(--sub);letter-spacing:.06em}
+
+  /* detail screen */
+  .detail{position:fixed;inset:0;background:var(--paper);overflow-y:auto;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility 0s .2s;z-index:10}
+  .detail.open{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}
+  .close{position:fixed;top:14px;right:14px;width:48px;height:48px;border:1px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:11}
+  .close:hover,.close:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+  .close svg{width:20px;height:20px}
+  .dwrap{max-width:620px;margin:0 auto;padding:84px 24px 64px}
+  .dcat{text-align:center;font-family:var(--latin);font-style:italic;font-size:14px;letter-spacing:.14em;color:var(--soft)}
+  .dprod{margin:22px 0 0;text-align:center;font-size:14px;letter-spacing:.12em;color:var(--sub)}
+  .dname{margin:8px 0 0;text-align:center;font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1.45;text-wrap:balance}
+  .dit{margin:10px 0 0;text-align:center;font-family:var(--latin);font-style:italic;font-size:18px;color:var(--soft)}
+  .drule{width:120px;height:1px;background:var(--line);margin:26px auto}
+  dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px 18px;margin:0;font-size:14px;line-height:1.6}
+  dt{color:var(--sub);letter-spacing:.06em;white-space:nowrap}
+  dd{margin:0}
+  dd .lat{font-family:var(--latin);font-size:15px;color:var(--soft)}
+  .dprice{font-family:var(--latin);font-size:20px;font-weight:600;letter-spacing:.06em}
+  .ddesc{margin:28px 0 0;font-size:15px;line-height:1.9;text-wrap:pretty}
+  .ddesc.empty{color:var(--sub);font-size:13px}
+  @media (max-width:520px){
+    .wrap{padding:28px 16px 48px}
+    li{grid-template-columns:minmax(0,1fr) 38px 64px;column-gap:8px}
+    .pr{font-size:16px}
+    .dname{font-size:22px}
+    dl{grid-template-columns:6.6em minmax(0,1fr);gap:12px 12px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.detail,.detail.open{transition:none;transform:none}}
+  @media print{nav,.detail,.close{display:none!important}li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap" id="main">
+  <header>
+    <h1>WINE LIST</h1>
+    <div class="rule"></div>
+  </header>
+  <nav id="nav" aria-label="カテゴリー"></nav>
+  <div id="list"></div>
+  <footer>ワイン名を押すと詳細をご覧いただけます。ヴィンテージ・価格は入荷状況により変わる場合がございます。</footer>
+</div>
+
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dname" aria-hidden="true">
+  <button class="close" id="close" type="button" aria-label="閉じて一覧に戻る">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+  </button>
+  <div class="dwrap">
+    <p class="dcat" id="dcat"></p>
+    <p class="dprod" id="dprod"></p>
+    <h2 class="dname" id="dname"></h2>
+    <p class="dit" id="dit"></p>
+    <div class="drule"></div>
+    <dl>
+      <dt>ヴィンテージ</dt><dd id="dvt"></dd>
+      <dt>産地</dt><dd id="dreg"></dd>
+      <dt>品種</dt><dd id="dgr"></dd>
+      <dt>価格</dt><dd><span class="dprice" id="dpr"></span>（ボトル）</dd>
+    </dl>
+    <p class="ddesc" id="ddesc"></p>
+  </div>
+</div>
+
+<script>
+var DATA = [{"id": "sparkling", "jp": "スパークリングワイン", "en": "Sparkling Wine", "items": [{"pj": "マルスレット", "nj": "プロセッコ・トレヴィゾ “レストロ” エクストラ・ドライ", "pi": "Marsuret", "ni": "Prosecco Treviso “L'Estro” Extra Dry", "vt": "NV", "regjp": "ヴェネト州", "reg": "Veneto", "grjp": "グレーラ", "gr": "Glera", "price": "6,100", "desc": ""}, {"pj": "クローチ", "nj": "", "pi": "Croci", "ni": "", "vt": "2023", "regjp": "エミリア＝ロマーニャ州", "reg": "Emilia-Romagna", "grjp": "マルヴァジア、トレッビアーノ、オルトルーゴ他", "gr": "Malvasia, Trebbiano, Ortrugo and others", "price": "6,900", "desc": ""}, {"pj": "ポイエル・エ・サンドリ", "nj": "ゼロ・インフィニート", "pi": "Pojer e Sandri", "ni": "Zero Infinito", "vt": "2025", "regjp": "トレンティーノ＝アルト・アディジェ州", "reg": "Trentino", "grjp": "ソラリス", "gr": "Solaris", "price": "10,100", "desc": ""}, {"pj": "カミルッチ", "nj": "フランチャコルタ ドザージュ・ゼロ “アンモナイツ”", "pi": "Camilucci", "ni": "Franciacorta Dosaggio Zero “Ammonites”", "vt": "NV", "regjp": "ロンバルディア州", "reg": "Lombardia", "grjp": "シャルドネ、ピノ・ビアンコ、ピノ・ネロ", "gr": "Chardonnay, Pinot Bianco, Pinot Nero", "price": "13,300", "desc": "太古の海底土壌が育む自然派の超辛口フランチャコルタ。きめ細やかな泡立ち、柑橘の爽やかな香りと豊かなミネラル。"}, {"pj": "ローラン・ペリエ", "nj": "ラ・キュヴェ", "pi": "Laurent-Perrier", "ni": "La Cuvée", "vt": "NV", "regjp": "海外", "reg": "Champagne, France", "grjp": "シャルドネ、ピノ・ノワール、ムニエ", "gr": "Chardonnay, Pinot Noir, Meunier", "price": "14,100", "desc": "シャルドネ主体のエレガントな名門シャンパーニュ。白い花や柑橘の香り、フレッシュで繊細な味わい。"}, {"pj": "アンドレア・アリーチ", "nj": "フランチャコルタ ドザージュ・ゼロ “ウノ”", "pi": "Andrea Arici", "ni": "Franciacorta Dosaggio Zero “Uno”", "vt": "NV", "regjp": "ロンバルディア州", "reg": "Lombardia", "grjp": "シャルドネ、ピノ・ネロ", "gr": "Chardonnay, Pinot Nero", "price": "15,300", "desc": "標高400m、石灰岩土壌の有機畑。自然酵母、糖分無添加で、酸とミネラルが張り詰めた辛口。"}]}, {"id": "white", "jp": "白ワイン", "en": "White Wine", "items": [{"pj": "ヴィーニャ・アマラ", "nj": "プライド・アース", "pi": "Vigna Amara", "ni": "Pride Earth", "vt": "2024", "regjp": "エミリア＝ロマーニャ州", "reg": "Emilia-Romagna", "grjp": "ファモーゾ", "gr": "Famoso", "price": "6,900", "desc": "ロマーニャのファモーゾ種。手摘み、天然酵母、澱と6ヶ月。南国果実と花、柑橘とスパイス。"}, {"pj": "ラ・ライア", "nj": "ガヴィ “プレオ”", "pi": "La Raia", "ni": "Gavi", "vt": "2025", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "コルテーゼ", "gr": "Cortese", "price": "8,000", "desc": ""}, {"pj": "ポイエル・エ・サンドリ", "nj": "リースリング", "pi": "Pojer e Sandri", "ni": "Riesling", "vt": "2025", "regjp": "トレンティーノ＝アルト・アディジェ州", "reg": "Trentino", "grjp": "リースリング", "gr": "Riesling", "price": "9,700", "desc": "クリーンな発酵で仕上げた透明感あふれる1本。白い花や白桃の繊細な香りと、引き締まった美しい酸。"}, {"pj": "ポイエル・エ・サンドリ", "nj": "トラミネール・アロマティコ", "pi": "Pojer e Sandri", "ni": "Traminer Aromatico", "vt": "2025", "regjp": "トレンティーノ＝アルト・アディジェ州", "reg": "Trentino", "grjp": "トラミネール", "gr": "Traminer", "price": "9,700", "desc": "ライチやバラを思わせる華やかなアロマ。厚みのある豊かな果実味と、心地よいミネラルが広がる辛口。"}, {"pj": "バラーレ・フラテッリ", "nj": "ランゲ・アルネイス", "pi": "Fratelli Ballare", "ni": "Langhe Arneis", "vt": "2024", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "アルネイス", "gr": "Arneis", "price": "10,400", "desc": ""}, {"pj": "カンティーナ・ジャルディーノ", "nj": "FXF ビアンコ", "pi": "Cantina Giardino", "ni": "FXF Bianco", "vt": "2021", "regjp": "カンパーニア州", "reg": "Campania", "grjp": "ファランギーナ、フィアーノ", "gr": "Falanghina, Fiano", "price": "10,900", "desc": "近隣農家のファランギーナなどを、2つの造り手が別々のセラーで醸した白。"}, {"pj": "ダニエーレ・ピッチニン", "nj": "モンテマーグロ", "pi": "Daniele Piccinin", "ni": "Montemagro", "vt": "2022", "regjp": "ヴェネト州", "reg": "Veneto", "grjp": "ドゥレッラ", "gr": "Durella", "price": "11,100", "desc": "石灰質の痩せた畑、樹齢60年のドゥレッラ。数日の醸し後タンクと大樽で10ヶ月。しっかりした酸とタンニン。"}, {"pj": "カンティーネ・デッランジェロ", "nj": "グレコ・ディ・トゥーフォ", "pi": "Cantine dell'Angelo", "ni": "Greco di Tufo", "vt": "2020", "regjp": "カンパーニア州", "reg": "Campania", "grjp": "グレコ", "gr": "Greco", "price": "11,700", "desc": ""}, {"pj": "ベニート・フェッラーラ", "nj": "グレコ・ディ・トゥーフォ “ヴィーニャ・チコーニャ”", "pi": "Benito Ferrara", "ni": "Greco di Tufo “Vigna Cicogna”", "vt": "2024", "regjp": "カンパーニア州", "reg": "Campania", "grjp": "グレコ", "gr": "Greco", "price": "12,600", "desc": "標高500mの痩せた単一畑。硫黄由来のミネラルが強く、ステンレス低温発酵で硬質な味わい。"}, {"pj": "ロアーニャ", "nj": "ランゲ・ビアンコ", "pi": "Roagna", "ni": "Langhe Bianco", "vt": "2025", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "シャルドネ、ネッビオーロ", "gr": "Chardonnay, Nebbiolo", "price": "12,800", "desc": ""}, {"pj": "レ・クレーテ", "nj": "シャルドネ", "pi": "Le Crete", "ni": "Chardonnay", "vt": "2025", "regjp": "", "reg": "", "grjp": "シャルドネ", "gr": "Chardonnay", "price": "13,200", "desc": ""}, {"pj": "ポイエル・エ・サンドリ", "nj": "ソーヴィニヨン", "pi": "Pojer e Sandri", "ni": "Sauvignon", "vt": "2024", "regjp": "トレンティーノ＝アルト・アディジェ州", "reg": "Trentino", "grjp": "ソーヴィニヨン", "gr": "Sauvignon", "price": "15,100", "desc": "高地の冷涼な気候が育むフレッシュな白。ハーブや柑橘の爽やかな香りと、キレのあるシャープな酸味。"}, {"pj": "チェラウド", "nj": "イミル", "pi": "Ceraudo", "ni": "Imyr", "vt": "2025", "regjp": "カラブリア州", "reg": "Calabria", "grjp": "シャルドネ", "gr": "Chardonnay", "price": "15,500", "desc": "南イタリアの有機栽培シャルドネをバリック（小樽）で熟成。熟したトロピカルフルーツやバニラの香り、厚みのあるコク。"}]}, {"id": "orange", "jp": "オレンジワイン", "en": "Orange Wine", "items": [{"pj": "チレッリ", "nj": "オレンジ", "pi": "Cirelli", "ni": "Orange", "vt": "NV", "regjp": "", "reg": "", "grjp": "", "gr": "", "price": "6,900", "desc": ""}, {"pj": "レ・コステ", "nj": "ビアンケット", "pi": "Le Coste", "ni": "Bianchette", "vt": "2024", "regjp": "ラツィオ州", "reg": "Lazio", "grjp": "プロカニコ、マルヴァジア他", "gr": "Procanico, Malvasia and others", "price": "10,500", "desc": "自然栽培、野生酵母で発酵し開放式大樽で6ヶ月。醸しの白、SO2無添加。"}, {"pj": "コス", "nj": "ラミ", "pi": "C.O.S.", "ni": "Rami", "vt": "2024", "regjp": "シチリア州", "reg": "Sicilia", "grjp": "インツォリア、グリッロ", "gr": "Insolia, Grillo", "price": "10,700", "desc": "ビオディナミの畑。セメントタンク発酵の醸し白、辛口ミディアム。"}, {"pj": "アピウア", "nj": "ラ・モヴェーズ・レピュタシオン", "pi": "Apiua", "ni": "La Mauvaise Réputation", "vt": "2021", "regjp": "マルケ州", "reg": "Marche", "grjp": "ヴェルディッキオ、マルヴァジア・ビアンカ", "gr": "Verdicchio, Malvasia Bianca", "price": "10,900", "desc": "古樹ヴェルディッキオにマルヴァジア。果皮と7日発酵、無添加。タンニンと酸の骨格に奥行きのある果実味。"}, {"pj": "ラ・ストッパ", "nj": "コスタボスコ", "pi": "La Stoppa", "ni": "Costabosco", "vt": "2024", "regjp": "エミリア＝ロマーニャ州", "reg": "Emilia-Romagna", "grjp": "マルヴァジア・ディ・カンディア", "gr": "Malvasia di Candia", "price": "13,000", "desc": ""}, {"pj": "ヅィダリッヒ", "nj": "ヴィトフスカ", "pi": "Zidarich", "ni": "Vitovska", "vt": "2022", "regjp": "フリウリ＝ヴェネツィア・ジュリア州", "reg": "Friuli-Venezia Giulia", "grjp": "ヴィトフスカ", "gr": "Vitovska", "price": "14,300", "desc": "石灰岩の洞窟セラーで大樽熟成、果皮ごと醸したオレンジワイン。アプリコットやハーブの香り、塩味を感じる豊かなミネラル。"}, {"pj": "ダミアン", "nj": "リボッラ・ジャッラ", "pi": "Damijan Podversič", "ni": "Ribolla Gialla", "vt": "2020", "regjp": "フリウリ＝ヴェネツィア・ジュリア州", "reg": "Friuli-Venezia Giulia", "grjp": "リボッラ・ジャッラ", "gr": "Ribolla Gialla", "price": "14,400", "desc": "樹上で貴腐が付くまで熟させたリボッラを大樽で長期醸し。骨太な酸とミネラル、豊かな果実。"}]}, {"id": "red", "jp": "赤ワイン", "en": "Red Wine", "items": [{"pj": "アンブラ", "nj": "バルコ・レアーレ・ディ・カルミニャーノ・ロザート（ロゼ）", "pi": "Ambra", "ni": "Barco Reale di Carmignano Rosato", "vt": "2025", "regjp": "トスカーナ州", "reg": "Toscana", "grjp": "サンジョヴェーゼ主体", "gr": "Sangiovese and others", "price": "5,600", "desc": ""}, {"pj": "ナタリーノ・デル・プレーテ", "nj": "イル・プローディゴ（ロゼ）", "pi": "Natalino Del Prete", "ni": "Il Prodigo", "vt": "2022", "regjp": "プーリア州", "reg": "Puglia", "grjp": "ネグロアマーロ", "gr": "Negroamaro", "price": "7,200", "desc": "樹齢の高いネグロアマーロを自然発酵で。プラムやベリーの濃密な果実味とスパイシーな余韻。"}, {"pj": "ビッビアーノ", "nj": "キアンティ・クラッシコ", "pi": "Bibbiano", "ni": "Chianti Classico", "vt": "2024", "regjp": "トスカーナ州", "reg": "Toscana", "grjp": "サンジョヴェーゼ", "gr": "Sangiovese", "price": "7,800", "desc": ""}, {"pj": "ファタローネ", "nj": "ジョイア・デル・コッレ・プリミティーヴォ", "pi": "Fatalone", "ni": "Gioia del Colle Primitivo", "vt": "2024", "regjp": "プーリア州", "reg": "Puglia", "grjp": "プリミティーヴォ", "gr": "Primitivo", "price": "8,000", "desc": ""}, {"pj": "トリンケーロ", "nj": "バルスリーナ", "pi": "Trinchero", "ni": "Barslina", "vt": "2019", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "バルベーラ", "gr": "Barbera", "price": "8,100", "desc": "1930年代植樹のバルベーラ古木。約35日の醸しとスラヴォニア大樽熟成。"}, {"pj": "コッレ・フローリド", "nj": "ロッソ・サルヴォ", "pi": "Colle Florido", "ni": "Rosso Salvo", "vt": "2021", "regjp": "", "reg": "", "grjp": "", "gr": "", "price": "8,200", "desc": ""}, {"pj": "クリスティアーノ・グッタローロ", "nj": "シラ", "pi": "Cristiano Guttarolo", "ni": "Xira", "vt": "2022", "regjp": "プーリア州", "reg": "Puglia", "grjp": "ススマニエッロ", "gr": "Susumaniello", "price": "8,400", "desc": "ススマニエッロの若木と古木。3日の醸し、ステンレスで発酵・熟成。淡い色の軽快な赤。"}, {"pj": "カッシーナ・ロエラ", "nj": "バルベーラ “ラ・ロエラ”", "pi": "Cascina Roera", "ni": "Barbera “La Roera”", "vt": "2023", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "バルベーラ", "gr": "Barbera", "price": "8,800", "desc": ""}, {"pj": "カステッロ・ロミトリオ", "nj": "ロミトリオ", "pi": "Castello Romitorio", "ni": "Romitorio", "vt": "2022", "regjp": "トスカーナ州", "reg": "Toscana", "grjp": "プティ・ヴェルド、シラー", "gr": "Petit Verdot, Syrah", "price": "9,000", "desc": "プティ・ヴェルドとシラーのフルボディ。黒系果実に白胡椒やハーブ、滑らかなタンニンと鮮やかな酸。"}, {"pj": "ラルコ", "nj": "ロッソ", "pi": "L'Arco", "ni": "Rosso", "vt": "2022", "regjp": "ヴェネト州", "reg": "Veneto", "grjp": "コルヴィーナ、ロンディネッラ他", "gr": "Corvina, Rondinella and others", "price": "10,000", "desc": "若い樹のブドウが主体。フレッシュな果実味の気軽な食中酒。"}, {"pj": "エリオ・アルターレ", "nj": "ドルチェット・ダルバ", "pi": "Elio Altare", "ni": "Dolcetto d'Alba", "vt": "2024", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "ドルチェット", "gr": "Dolcetto", "price": "10,200", "desc": "樹齢20〜40年のドルチェット。短い醸しとステンレス熟成。"}, {"pj": "コス", "nj": "フラッパート", "pi": "C.O.S.", "ni": "Frappato", "vt": "2024", "regjp": "シチリア州", "reg": "Sicilia", "grjp": "フラッパート", "gr": "Frappato", "price": "10,200", "desc": "ビオディナミの畑。野生酵母でセメントタンク発酵・熟成。華やかな香りとミネラル感、やや冷やして。"}, {"pj": "サンドロ・ファイ", "nj": "ヴァルテッリーナ・スペリオーレ “ヴァルジェッラ”", "pi": "Sandro Fay", "ni": "Valtellina Superiore Valgella “Costa Bassa”", "vt": "2020", "regjp": "ロンバルディア州", "reg": "Lombardia", "grjp": "ネッビオーロ", "gr": "Nebbiolo", "price": "10,200", "desc": "山岳地帯のネッビオーロを大樽で熟成。バラやスミレの華やかな香りと、清涼感ある美しい酸、繊細な果実味。"}, {"pj": "コス", "nj": "チェラスオーロ・ディ・ヴィットリア", "pi": "C.O.S.", "ni": "Cerasuolo di Vittoria", "vt": "2022", "regjp": "シチリア州", "reg": "Sicilia", "grjp": "ネロ・ダーヴォラ、フラッパート", "gr": "Nero d'Avola, Frappato", "price": "10,900", "desc": "ネロ・ダーヴォラは開放バリック、フラッパートはアンフォラで発酵。チェリーやザクロにカカオや革。"}, {"pj": "ドンナフガータ", "nj": "アンゲリ", "pi": "Donnafugata", "ni": "Angheli", "vt": "2021", "regjp": "シチリア州", "reg": "Sicilia", "grjp": "メルロー、カベルネ・ソーヴィニヨン", "gr": "Merlot, Cabernet Sauvignon", "price": "11,200", "desc": "メルローとカベルネのフルボディ。熟したベリーやカカオの香り、まろやかな口当たりと長い余韻。"}, {"pj": "ヅィダリッヒ", "nj": "テラーノ", "pi": "Zidarich", "ni": "Terrano", "vt": "2018", "regjp": "フリウリ＝ヴェネツィア・ジュリア州", "reg": "Friuli-Venezia Giulia", "grjp": "テラーノ", "gr": "Terrano", "price": "11,300", "desc": "鉄分豊富な赤土が育む土着品種を洞窟セラーで大樽熟成。野イチゴやスミレの香り、引き締まった酸と野性味あふれる旨味。"}, {"pj": "オッデーロ", "nj": "ランゲ・ネッビオーロ", "pi": "Oddero", "ni": "Langhe Nebbiolo", "vt": "2024", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "ネッビオーロ", "gr": "Nebbiolo", "price": "11,600", "desc": ""}, {"pj": "デ・フェルモ", "nj": "プローロゴ", "pi": "De Fermo", "ni": "Prologo", "vt": "2016", "regjp": "アブルッツォ州", "reg": "Abruzzo", "grjp": "モンテプルチアーノ", "gr": "Montepulciano", "price": "12,200", "desc": "樹齢25年の遅摘み果をセメントで醸し、大樽15〜18ヶ月。ノンフィルター。"}, {"pj": "ラルコ", "nj": "ヴァルポリチェッラ・リパッソ・クラッシコ・スペリオーレ", "pi": "L'Arco", "ni": "Valpolicella Ripasso Classico Superiore", "vt": "2022", "regjp": "ヴェネト州", "reg": "Veneto", "grjp": "コルヴィーナ、ロンディネッラ他", "gr": "Corvina, Rondinella and others", "price": "12,500", "desc": "アマローネの搾りかすと再発酵させるリパッソ製法。凝縮感と軽やかさのバランスに優れる。"}, {"pj": "ラディコン", "nj": "RS", "pi": "Radikon", "ni": "RS", "vt": "2023", "regjp": "フリウリ＝ヴェネツィア・ジュリア州", "reg": "Friuli-Venezia Giulia", "grjp": "メルロー、ピニョーロ", "gr": "Merlot, Pignolo", "price": "12,600", "desc": "メルロー主体にピニョーロ。別々に収穫し2週間醸してブレンド、大樽12ヶ月。"}, {"pj": "", "nj": "バルバカルロ", "pi": "", "ni": "Barbacarlo", "vt": "1993", "regjp": "ロンバルディア州", "reg": "Lombardia", "grjp": "クロアティーナ、ウーヴァ・ラーラ他", "gr": "Croatina, Uva Rara and others", "price": "12,800", "desc": "ブローニのマーガ家。クロアティーナ主体、無施肥栽培で温度管理なしの発酵、大樽熟成、亜硫酸無添加。"}, {"pj": "レ・ドゥエ・テッレ", "nj": "ピノ・ネロ", "pi": "Le Due Terre", "ni": "Colli Orientali del Friuli Pinot Nero", "vt": "2020", "regjp": "フリウリ＝ヴェネツィア・ジュリア州", "reg": "Friuli-Venezia Giulia", "grjp": "ピノ・ネロ", "gr": "Pinot Nero", "price": "13,100", "desc": "古樽でじっくり熟成。野イチゴやスパイスの複雑な香りと、繊細で染み入るような旨味。"}, {"pj": "イル・コッレ", "nj": "ロッソ・ディ・モンタルチーノ", "pi": "Il Colle", "ni": "Rosso di Montalcino", "vt": "2022", "regjp": "トスカーナ州", "reg": "Toscana", "grjp": "サンジョヴェーゼ", "gr": "Sangiovese", "price": "13,500", "desc": ""}, {"pj": "レ・ピアーネ", "nj": "ボーカ", "pi": "Le Piane", "ni": "Boca", "vt": "2017", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "ネッビオーロ、ヴェスポリーナ、ボナルダ", "gr": "Nebbiolo, Vespolina, Bonarda", "price": "13,700", "desc": ""}, {"pj": "ブレッサン", "nj": "スキオッペッティーノ", "pi": "Bressan", "ni": "Schioppettino", "vt": "2018", "regjp": "フリウリ＝ヴェネツィア・ジュリア州", "reg": "Friuli-Venezia Giulia", "grjp": "スキオッペッティーノ", "gr": "Schioppettino", "price": "14,800", "desc": "ファッラ・ディソンツォの有機畑。やや過熟で手摘み、1ヶ月醸し、大樽とセメントで5年熟成。"}, {"pj": "ダミアン", "nj": "プレリット", "pi": "Damijan Podversič", "ni": "Prelit", "vt": "2020", "regjp": "フリウリ＝ヴェネツィア・ジュリア州", "reg": "Friuli-Venezia Giulia", "grjp": "メルロー、カベルネ・ソーヴィニヨン", "gr": "Merlot, Cabernet Sauvignon", "price": "15,300", "desc": "樹齢30〜40年、無施肥。樹上で完熟させ1ヶ月醸し、大樽と瓶で長期熟成。"}, {"pj": "レ・ポタッツィーネ", "nj": "ロッソ・ディ・モンタルチーノ", "pi": "Le Potazzine", "ni": "Rosso di Montalcino", "vt": "2022", "regjp": "トスカーナ州", "reg": "Toscana", "grjp": "サンジョヴェーゼ・グロッソ", "gr": "Sangiovese Grosso", "price": "15,300", "desc": "標高の違う2つの畑をブレンド。有機栽培、野生酵母、大樽熟成。果実味とミネラルのある上品な赤。"}, {"pj": "ラルコ", "nj": "パリオ", "pi": "L'Arco", "ni": "Pario", "vt": "2021", "regjp": "ヴェネト州", "reg": "Veneto", "grjp": "コルヴィーナ、ロンディネッラ他", "gr": "Corvina, Rondinella and others", "price": "15,700", "desc": "同年のアマローネとヴァルポリチェッラを1:1でブレンドし、大樽で2年以上熟成。均整のとれた味わい。"}, {"pj": "ラルコ", "nj": "ルベオ", "pi": "L'Arco", "ni": "Rubeo", "vt": "2020", "regjp": "ヴェネト州", "reg": "Veneto", "grjp": "カベルネ・フラン、コルヴィーナ他", "gr": "Cabernet Franc, Corvina and others", "price": "16,200", "desc": "伝統品種にフランス系品種をブレンドし、アマローネと合わせて熟成。優美な骨格とドライな余韻。"}, {"pj": "ダンテ・リヴェッティ", "nj": "バローロ “レリーゼ”", "pi": "Dante Rivetti", "ni": "Barolo “Léglise”", "vt": "2018", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "ネッビオーロ", "gr": "Nebbiolo", "price": "17,000", "desc": "良年のみ造るネッビオーロ100%のクラシックなバローロ。柔らかなアタックと骨格のあるタンニン、熟成でトリュフやスパイスの香り。"}, {"pj": "ロアーニャ", "nj": "ランゲ・ロッソ", "pi": "Roagna", "ni": "Langhe Rosso", "vt": "2020", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "ネッビオーロ", "gr": "Nebbiolo", "price": "17,500", "desc": ""}, {"pj": "ペリッロ", "nj": "タウラージ", "pi": "Perillo", "ni": "Taurasi", "vt": "2012", "regjp": "カンパーニア州", "reg": "Campania", "grjp": "アリアニコ", "gr": "Aglianico", "price": "18,000", "desc": "標高680m、平均樹齢90年のアリアニコ。農薬不使用、約1ヶ月発酵、大樽30ヶ月以上。熟した果実と力強いタンニン。"}, {"pj": "イル・コッレ", "nj": "ブルネッロ・ディ・モンタルチーノ", "pi": "Il Colle", "ni": "Brunello di Montalcino", "vt": "2019", "regjp": "トスカーナ州", "reg": "Toscana", "grjp": "サンジョヴェーゼ", "gr": "Sangiovese", "price": "19,300", "desc": ""}, {"pj": "トリンケーロ", "nj": "ヴィーニャ・デル・ノーチェ・カスターニョ", "pi": "Trinchero", "ni": "Vigna del Noce Castagno", "vt": "2007", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "バルベーラ", "gr": "Barbera", "price": "21,300", "desc": "1929年植樹の古木バルベーラ。標高250mの丘で手摘み、約45日醸し。"}, {"pj": "マッサ・ヴェッキア", "nj": "サンジョヴェーゼ", "pi": "Massa Vecchia", "ni": "Sangiovese", "vt": "2022", "regjp": "トスカーナ州", "reg": "Toscana", "grjp": "サンジョヴェーゼ", "gr": "Sangiovese", "price": "24,800", "desc": "マレンマの隣り合う区画のサンジョヴェーゼから造る赤。"}, {"pj": "ポッジョ・ディ・ソット", "nj": "ロッソ・ディ・モンタルチーノ", "pi": "Poggio di Sotto", "ni": "Rosso di Montalcino", "vt": "2020", "regjp": "トスカーナ州", "reg": "Toscana", "grjp": "サンジョヴェーゼ・グロッソ", "gr": "Sangiovese Grosso", "price": "25,500", "desc": "温暖な南向きの畑のサンジョヴェーゼを大樽24ヶ月。軽やかで奥に深い旨み、抜栓後に香りが開く。"}, {"pj": "ブルーノ・ロッカ", "nj": "バルバレスコ “ラバヤ”", "pi": "Bruno Rocca", "ni": "Barbaresco “Rabajà”", "vt": "2018", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "ネッビオーロ", "gr": "Nebbiolo", "price": "29,000", "desc": ""}, {"pj": "エリオ・アルターレ", "nj": "ランゲ・ロッソ “ラリジ”", "pi": "Elio Altare", "ni": "Langhe Rosso “Larigi”", "vt": "2020", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "バルベーラ", "gr": "Barbera", "price": "30,800", "desc": "樹齢70年のバルベーラ。化学薬品不使用の畑、4日の短い醸し、新樽18ヶ月。"}, {"pj": "エリオ・アルターレ", "nj": "バローロ", "pi": "Elio Altare", "ni": "Barolo", "vt": "2020", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "ネッビオーロ", "gr": "Nebbiolo", "price": "33,000", "desc": "樹齢20〜30年、南向き斜面のネッビオーロ。短期醸し、仏小樽24ヶ月。温かみのあるエレガントな味。"}, {"pj": "コンティ", "nj": "ボーカ", "pi": "Conti", "ni": "Boca", "vt": "1990", "regjp": "ピエモンテ州", "reg": "Piemonte", "grjp": "ネッビオーロ主体", "gr": "Nebbiolo based", "price": "54,000", "desc": "樹齢40年超のスパンナ主体、ビオディナミ。野生酵母、木樽で3年以上熟成。繊細で熟成力がある。"}]}];
+(function(){
+  var list = document.getElementById('list'), nav = document.getElementById('nav');
+  var detail = document.getElementById('detail'), closeBtn = document.getElementById('close');
+  var lastTrigger = null;
+  function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+  DATA.forEach(function(cat){
+    var a = el('a', null, cat.jp); a.href = '#' + cat.id; nav.appendChild(a);
+    var sec = el('section'); sec.id = cat.id;
+    sec.appendChild(el('h2', null, cat.jp));
+    sec.appendChild(el('p', 'en', cat.en));
+    var ul = el('ul');
+    cat.items.forEach(function(w){
+      var li = el('li'), left = el('div');
+      var b = el('button', 'name', (w.pj && w.nj ? w.pj + '/' : (w.pj||'')) + w.nj); b.type='button';
+      b.addEventListener('click', function(){ openDetail(cat, w, b); });
+      left.appendChild(b);
+      var it = el('span', 'it', (w.pi && w.ni ? w.pi + '/' : (w.pi||'')) + w.ni);
+      it.appendChild(el('span', 'reg', '　—　' + w.reg));
+      left.appendChild(it);
+      left.appendChild(el('span', 'gr', '(' + w.gr + ')'));
+      li.appendChild(left);
+      li.appendChild(el('span', 'vt', w.vt));
+      li.appendChild(el('span', 'pr', w.price));
+      ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    list.appendChild(sec);
+  });
+  function openDetail(cat, w, trigger){
+    lastTrigger = trigger;
+    document.getElementById('dcat').textContent = cat.en + '　' + cat.jp;
+    document.getElementById('dprod').textContent = w.pj || '';
+    document.getElementById('dname').textContent = w.nj;
+    document.getElementById('dit').textContent = (w.pi && w.ni ? w.pi + ' / ' : (w.pi||'')) + w.ni;
+    document.getElementById('dvt').textContent = w.vt;
+    var reg = document.getElementById('dreg'); reg.textContent = w.regjp + '　';
+    reg.appendChild(el('span','lat', w.reg));
+    var gr = document.getElementById('dgr'); gr.textContent = w.grjp + '　';
+    gr.appendChild(el('span','lat', '(' + w.gr + ')'));
+    document.getElementById('dpr').textContent = (w.price==='—' ? 'お問い合わせください' : '¥' + w.price);
+    var d = document.getElementById('ddesc');
+    d.textContent = w.desc || 'スタッフにお気軽にお尋ねください。';
+    d.className = 'ddesc' + (w.desc ? '' : ' empty');
+    detail.scrollTop = 0;
+    detail.classList.add('open'); detail.setAttribute('aria-hidden','false');
+    document.body.classList.add('locked');
+    document.getElementById('main').setAttribute('aria-hidden','true');
+    try { history.pushState({detail:true}, ''); } catch(e) {}
+    closeBtn.focus();
+  }
+  function closeDetail(fromHistory){
+    if(!detail.classList.contains('open')) return;
+    detail.classList.remove('open'); detail.setAttribute('aria-hidden','true');
+    document.body.classList.remove('locked');
+    document.getElementById('main').removeAttribute('aria-hidden');
+    if(lastTrigger) lastTrigger.focus();
+    if(!fromHistory){ try { if(history.state && history.state.detail) history.back(); } catch(e) {} }
+  }
+  closeBtn.addEventListener('click', function(){ closeDetail(false); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDetail(false); });
+  window.addEventListener('popstate', function(){ closeDetail(true); });
+  detail.addEventListener('keydown', function(e){ if(e.key === 'Tab'){ e.preventDefault(); closeBtn.focus(); } });
+})();
+</script>
+</body>
+</html>
