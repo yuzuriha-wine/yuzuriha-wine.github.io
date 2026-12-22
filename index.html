@@ -21,6 +21,7 @@
   nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:16px 0 8px}
   nav a{color:var(--soft);text-decoration:none;font-size:13px;letter-spacing:.12em;padding:8px 2px;border-bottom:1px solid transparent}
   nav a:hover,nav a:focus-visible{border-bottom-color:var(--soft);outline:none}
+  @media (max-width:520px){nav{flex-wrap:nowrap;gap:4px 16px}nav .sfx{display:none}}
   section{padding-top:36px}
   section h2{margin:0;text-align:center;font-size:22px;font-weight:700;letter-spacing:.3em;padding-left:.3em}
   section .en{margin:4px 0 14px;text-align:center;font-family:var(--latin);font-style:italic;font-size:14px;letter-spacing:.12em;color:var(--soft)}
@@ -105,7 +106,7 @@ var DATA = [{"id": "sparkling", "jp": "スパークリングワイン", "en": "S
   var lastTrigger = null;
   function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
   DATA.forEach(function(cat){
-    var a = el('a', null, cat.jp); a.href = '#' + cat.id; nav.appendChild(a);
+    var a = el('a', null, cat.jp.replace(/ワイン$/, '')); var sx = el('span', 'sfx', 'ワイン'); if (/ワイン$/.test(cat.jp)) a.appendChild(sx); a.href = '#' + cat.id; nav.appendChild(a);
     var sec = el('section'); sec.id = cat.id;
     sec.appendChild(el('h2', null, cat.jp));
     sec.appendChild(el('p', 'en', cat.en));
